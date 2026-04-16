@@ -1,0 +1,25 @@
+[Unit]
+Description=Observatory VM Monitoring Agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/vm-monitor-agent
+Environment=PYTHONUNBUFFERED=1
+Environment=BACKEND_URL=http://localhost:3010
+Environment=VM_TOKEN=replaceme
+ExecStart=/usr/bin/python3 -u /opt/vm-monitor-agent/agent.py
+Restart=on-failure
+RestartSec=10
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=observatory-agent
+
+[Install]
+WantedBy=multi-user.target
