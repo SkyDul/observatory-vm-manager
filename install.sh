@@ -27,9 +27,21 @@ echo "================================================"
 systemctl stop log-agent.service 2>/dev/null
 systemctl disable log-agent.service 2>/dev/null
 
-# Buat direktori dan copy agent
+# Buat direktori dan download agent
 mkdir -p "$INSTALL_DIR"
-cp agent.py "$INSTALL_DIR/"
+echo "Mengunduh file agent dari $BACKEND_URL/setup/agent.py..."
+
+if command -v curl &> /dev/null; then
+    curl -sL -o "$INSTALL_DIR/agent.py" "$BACKEND_URL/setup/agent.py"
+else
+    wget -qO "$INSTALL_DIR/agent.py" "$BACKEND_URL/setup/agent.py"
+fi
+
+if [ ! -s "$INSTALL_DIR/agent.py" ]; then
+    echo "ERROR: Gagal mengunduh agent.py dari server. Pastikan port server dapat diakses."
+    exit 1
+fi
+
 chmod +x "$INSTALL_DIR/agent.py"
 
 # Buat systemd service
